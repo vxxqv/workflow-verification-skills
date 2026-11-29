@@ -33,7 +33,17 @@ The CLI check exits with status 2 and reports `/totals/passed`. Use
 
 ## Install a skill
 
-Copy the complete folder for the skill you want from `skills/` into the
+With npm available, run this from your project folder to install the artifact check.
+
+```sh
+npx skills add vxxqv/workflow-verification-skills --skill check-artifact-drift
+```
+
+Install the command output check with `--skill check-cli-contract`.
+Add `--agent codex` or `--agent claude-code` to select where it goes.
+See the [Skills CLI installation options](https://www.skills.sh/docs/cli).
+
+For manual installation, copy the complete folder from `skills/` into the
 matching location in your project. Keep `SKILL.md`, `scripts/`, and its
 sample assets together.
 
