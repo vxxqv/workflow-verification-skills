@@ -1,0 +1,17 @@
+{
+  "exit_code": 0,
+  "stdout": {
+    "mode": "json",
+    "value": {
+      "checked": 3,
+      "totals": {
+        "passed": 3,
+        "skipped": 0
+      }
+    }
+  },
+  "stderr": {
+    "mode": "text",
+    "value": ""
+  }
+}

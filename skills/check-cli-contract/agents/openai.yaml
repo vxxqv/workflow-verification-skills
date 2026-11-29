@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check CLI Contract"
+  short_description: "Verify exit codes and command output"
+  default_prompt: "Use $check-cli-contract to find what changed in my command output."
