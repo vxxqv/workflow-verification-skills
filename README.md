@@ -79,4 +79,10 @@ without starting the command.
 Run `python -m unittest discover -s tests -v`. See [Contributing](CONTRIBUTING.md)
 for adding a reproducer and [Security](SECURITY.md) for private reporting.
 
+## Citation
+
+The [Zenodo archive for version 0.3.0](https://doi.org/10.5281/zenodo.24665233)
+preserves the four skills, their synthetic examples, and the matching tests.
+See [CITATION.cff](CITATION.cff) for the versioned software citation.
+
 [MIT License](LICENSE).
