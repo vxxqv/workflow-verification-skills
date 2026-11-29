@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "data.csv",
+      "role": "input",
+      "sha256": "f671ef8fbdf0c486e9cefcf5558cc77797dde627c7e091d7adc6599f068dcc51"
+    },
+    {
+      "path": "make_table.py",
+      "role": "input",
+      "sha256": "30d161c24570e44477d2495733e406e2b865c359cf07cc38e9bd4184e36b6b7a"
+    },
+    {
+      "path": "summary.md",
+      "role": "output",
+      "sha256": "8376024bb90126a5538ef500d30667cdebda1582dbd562dd0966c02775f644f6"
+    }
+  ]
+}

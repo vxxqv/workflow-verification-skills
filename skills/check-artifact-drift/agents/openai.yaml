@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check Artifact Drift"
+  short_description: "Catch stale figures and tables"
+  default_prompt: "Use $check-artifact-drift to check whether my research outputs still match their recorded inputs."
