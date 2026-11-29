@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Single-Cell Handoff"
+  short_description: "Check metadata, counts, and observation binding"
+  default_prompt: "Use $audit-single-cell-handoff to audit these exported runs and check how the consumer binds metadata."

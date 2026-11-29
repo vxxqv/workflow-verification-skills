@@ -26,3 +26,53 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+
+  released-handoff:
+    name: Replay the standalone handoff skill
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            asset: counts-matrix-receipt-v0.4.0-linux-amd64.tar.gz
+            asset-sha: c46aa598be215a87bd8770c8526bb3549f04ee5564fbe910ce077228137fc567
+            executable: counts-matrix-receipt
+          - runner: windows-latest
+            asset: counts-matrix-receipt-v0.4.0-windows-amd64.zip
+            asset-sha: f63c28ac58fd0f6192b6e24283b1987038017a94aabec94b9a079ce701e11417
+            executable: counts-matrix-receipt.exe
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Verify the published assets and replay the documented case
+        shell: bash
+        env:
+          ARCHIVE: ${{ matrix.asset }}
+          ARCHIVE_SHA: ${{ matrix.asset-sha }}
+          EXECUTABLE: ${{ matrix.executable }}
+        run: |
+          tools=$(mktemp -d)
+          wheel=cellmeta_receipt-0.2.1-py3-none-any.whl
+          (
+            cd "$tools"
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+              --output "$wheel" "https://github.com/vxxqv/cellmeta-receipt/releases/download/v0.2.1/$wheel"
+            curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+              --output "$ARCHIVE" "https://github.com/vxxqv/counts-matrix-receipt/releases/download/v0.4.0/$ARCHIVE"
+            printf '%s  %s\n' \
+              '0406823c172a72326451c0872a255970cb76c8d116d2e4508d0fdacf3c2c3831' "$wheel" \
+              "$ARCHIVE_SHA" "$ARCHIVE" | sha256sum --check --strict
+            python -m pip install --disable-pip-version-check --no-index --no-deps "$wheel"
+            if [[ "$ARCHIVE" == *.zip ]]; then
+              python -m zipfile -e "$ARCHIVE" .
+            else
+              tar -xzf "$ARCHIVE" "$EXECUTABLE"
+            fi
+          )
+          python -B tests/replay_handoff.py "$tools/$EXECUTABLE"
