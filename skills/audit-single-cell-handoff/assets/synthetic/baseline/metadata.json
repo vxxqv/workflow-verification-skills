@@ -1,0 +1,1 @@
+{"schemaVersion":1,"source":{"kind":"synthetic"},"columns":[{"name":"batch","kind":"string"}],"observations":[{"id":"001","values":["A"]},{"id":"01","values":["A"]},{"id":"1","values":["B"]}]}
