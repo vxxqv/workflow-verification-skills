@@ -1,0 +1,4 @@
+interface:
+  display_name: "Triage Cache Restore"
+  short_description: "Read cache outcomes from saved CI logs"
+  default_prompt: "Use $triage-cache-restore to explain what this cache step reported and what to check next."
