@@ -2,15 +2,15 @@
 
 [![Verification](https://github.com/vxxqv/workflow-verification-skills/actions/workflows/verify.yml/badge.svg)](https://github.com/vxxqv/workflow-verification-skills/actions/workflows/verify.yml)
 
-Three skills for Claude Code and Codex. Check generated artifacts and command
-output with local Python helpers, or interpret a cache restore from saved
-evidence.
+Four skills for Claude Code and Codex. Check generated artifacts, command
+output, cache restores, and single-cell export handoffs from local evidence.
 
 | Skill | When to use it | Result |
 | --- | --- | --- |
 | [Check Artifact Drift](skills/check-artifact-drift/SKILL.md) | Before sharing a generated figure, table, or report | Lists changed inputs and changed or missing outputs against a SHA-256 receipt |
 | [Check CLI Contract](skills/check-cli-contract/SKILL.md) | When a command starts returning different output or a different exit code | Identifies the changed stream and its first differing line or JSON field |
 | [Triage Cache Restore](skills/triage-cache-restore/SKILL.md) | When a GitHub Actions cache step reports a miss, a fallback, or a surprising hit | Explains the restore outcome and key match from one step's saved evidence |
+| [Audit Single-Cell Handoff](skills/audit-single-cell-handoff/SKILL.md) | Before a matrix and its exported metadata are joined or assigned downstream | Checks typed metadata, labelled counts, and observation binding separately |
 
 ## Try the examples
 
@@ -37,6 +37,12 @@ Try the cache skill with a [synthetic restore-step excerpt](skills/triage-cache-
 It works with pasted text on its own. A local Cache Receipt JSON report can
 provide line-numbered evidence.
 
+The [single-cell example](skills/audit-single-cell-handoff/references/replay.md) uses
+synthetic IDs `001`, `01`, and `1`. Metadata compatible by ID, equal count
+marginals, and the same roster still leave four changed matrix entries and an
+unsafe positional assignment. The example uses published CellMeta Receipt and
+Counts Matrix Receipt releases.
+
 ## Install a skill
 
 With npm available, run this from your project folder to install the artifact check.
@@ -45,8 +51,8 @@ With npm available, run this from your project folder to install the artifact ch
 npx skills add vxxqv/workflow-verification-skills --skill check-artifact-drift
 ```
 
-Use `--skill check-cli-contract` for the command output check or
-`--skill triage-cache-restore` for cache triage.
+Use `--skill check-cli-contract`, `--skill triage-cache-restore`, or
+`--skill audit-single-cell-handoff` to install another skill.
 Add `--agent codex` or `--agent claude-code` to select where it goes.
 See the [Skills CLI installation options](https://www.skills.sh/docs/cli).
 
@@ -59,7 +65,7 @@ together.
 | Claude Code | `.claude/skills/check-artifact-drift/` | `/check-artifact-drift` |
 | Codex | `.agents/skills/check-artifact-drift/` | `$check-artifact-drift` |
 
-Substitute `check-cli-contract` or `triage-cache-restore` for the other skills.
+Substitute a skill name from the table above to use the corresponding folder and command.
 [Claude Code skills](https://code.claude.com/docs/en/skills) and
 [Codex skills](https://learn.chatgpt.com/docs/build-skills) describe discovery
 and user-level installation.
