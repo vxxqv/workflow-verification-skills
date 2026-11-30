@@ -14,6 +14,29 @@ python /path/to/check-source-archive/scripts/source_archive.py source.zip --comm
 
 For an archive assembled from a checkout on Windows, review any `line-endings-only` findings. Git can materialize CRLF in working-tree files while its blobs store LF. If an exact source release is required, rebuild from the intended commit's Git object bytes and verify the replacement before publication. `git archive` is convenient. Git attributes such as `export-ignore` and `export-subst` can deliberately omit or rewrite tracked content, which this check reports as a difference.
 
+## Verify a released source ZIP
+
+From the Workflow Verification Skills checkout, save `resultreview-v0.2.0-source.zip`
+from the [ResultReview Zenodo record](https://doi.org/10.5281/zenodo.24665532).
+The [GitHub release](https://github.com/vxxqv/resultreview/releases/tag/v0.2.0)
+publishes the expected commit and ZIP checksum in `SOURCE_COMMIT.txt` and `SHA256SUMS.txt`.
+
+```sh
+git clone https://github.com/vxxqv/resultreview.git resultreview-release
+```
+
+Use the following command to print the ZIP checksum, then compare it to the
+published value `08d2c857048f1904aa30f4a15667053c5741aadecf563c90af25e8f7d1b8f39f`.
+
+```sh
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('resultreview-v0.2.0-source.zip').read_bytes()).hexdigest())"
+python skills/check-source-archive/scripts/source_archive.py resultreview-v0.2.0-source.zip --repo resultreview-release --commit 51ff9952daa6a525fb6f54c44ec14ae9c005a887 --prefix resultreview-v0.2.0/
+```
+
+The report returns `exact` and counts 71 matched files. The ZIP checksum
+identifies the downloaded archive. The second check verifies its paths and file
+bytes against the local Git commit.
+
 ## What is compared
 
 - Git's entire tracked file set for the specified commit and the byte contents of each corresponding ZIP member. Git SHA-1 and SHA-256 object formats are supported. Regular archive directories establish nesting and do not count as tracked files. A wrapper prefix must cover all file entries. Its explicit directory and ancestor entries are optional.

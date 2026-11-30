@@ -1,9 +1,10 @@
 # Workflow Verification Skills
 
-[![Verification](https://github.com/vxxqv/workflow-verification-skills/actions/workflows/verify.yml/badge.svg)](https://github.com/vxxqv/workflow-verification-skills/actions/workflows/verify.yml)
+[![Verification](https://github.com/vxxqv/workflow-verification-skills/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/vxxqv/workflow-verification-skills/actions/workflows/verify.yml) [![Release v0.4.0](https://img.shields.io/badge/release-v0.4.0-0969da)](https://github.com/vxxqv/workflow-verification-skills/releases/tag/v0.4.0)
 
-Four skills for Claude Code and Codex. Check generated artifacts, command
-output, cache restores, and single-cell export handoffs from local evidence.
+Five skills for Claude Code and Codex. Check generated artifacts, command
+output, cache restores, single-cell export handoffs, and source archives from
+local evidence.
 
 | Skill | When to use it | Result |
 | --- | --- | --- |
@@ -11,6 +12,7 @@ output, cache restores, and single-cell export handoffs from local evidence.
 | [Check CLI Contract](skills/check-cli-contract/SKILL.md) | When a command starts returning different output or a different exit code | Identifies the changed stream and its first differing line or JSON field |
 | [Triage Cache Restore](skills/triage-cache-restore/SKILL.md) | When a GitHub Actions cache step reports a miss, a fallback, or a surprising hit | Explains the restore outcome and key match from one step's saved evidence |
 | [Audit Single-Cell Handoff](skills/audit-single-cell-handoff/SKILL.md) | Before a matrix and its exported metadata are joined or assigned downstream | Checks typed metadata, labelled counts, and observation binding separately |
+| [Check Source Archive](skills/check-source-archive/SKILL.md) | Before publishing a source ZIP or checking a downloaded release | Compares every tracked path and file against a full Git commit and identifies line-ending-only changes |
 
 ## Try the examples
 
@@ -43,6 +45,11 @@ marginals, and the same roster still leave four changed matrix entries and an
 unsafe positional assignment. The example uses published CellMeta Receipt and
 Counts Matrix Receipt releases.
 
+Try [source archive verification](skills/check-source-archive/references/verify.md#verify-a-released-source-zip)
+with the published ResultReview 0.2.0 Zenodo ZIP. All 71 file paths and their
+bytes match the exact release commit. To try the check with a ZIP made from your
+own repository, follow the [local example](skills/check-source-archive/references/verify.md#reproduce-the-check).
+
 ## Install a skill
 
 With npm available, run this from your project folder to install the artifact check.
@@ -51,8 +58,9 @@ With npm available, run this from your project folder to install the artifact ch
 npx skills add vxxqv/workflow-verification-skills --skill check-artifact-drift
 ```
 
-Use `--skill check-cli-contract`, `--skill triage-cache-restore`, or
-`--skill audit-single-cell-handoff` to install another skill.
+Use `--skill check-cli-contract`, `--skill triage-cache-restore`,
+`--skill audit-single-cell-handoff`, or `--skill check-source-archive` to install
+another skill.
 Add `--agent codex` or `--agent claude-code` to select where it goes.
 See the [Skills CLI installation options](https://www.skills.sh/docs/cli).
 
