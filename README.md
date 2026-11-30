@@ -88,6 +88,9 @@ Run `python -m unittest discover -s tests -v`. See [Contributing](CONTRIBUTING.m
 for adding a reproducer, the [changelog](CHANGELOG.md) for version changes, and
 [Security](SECURITY.md) for private reporting.
 
+[Stage a verified release](docs/staging-releases.md) from an exact commit before
+publishing the source and standalone skill ZIPs.
+
 ## Citation
 
 Cite [Workflow Verification Skills 0.4.0](https://doi.org/10.5281/zenodo.24666230)
