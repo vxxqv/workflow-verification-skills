@@ -28,6 +28,21 @@ def git(repo: Path, *arguments: str) -> bytes:
     ).stdout
 
 
+
+def check_citation_version(source: Path, prefix: str, expected: str) -> None:
+    with ZipFile(source) as archive:
+        try:
+            contents = archive.read(prefix + "CITATION.cff").decode("utf-8-sig")
+        except KeyError:
+            raise ValueError("Add a CITATION.cff file at the root of the staged commit.") from None
+
+    versions = re.findall(r"^version:[ \t]*([^\r\n]*)", contents, re.MULTILINE)
+    escaped = re.escape(expected)
+    declared = rf"""(?:{escaped}|"{escaped}"|'{escaped}')(?:[ \t]+#.*)?[ \t]*"""
+    if len(versions) != 1 or not re.fullmatch(declared, versions[0]):
+        raise ValueError(f"CITATION.cff must declare release version {expected} at the root.")
+
+
 def build_skill_bundles(source: Path, prefix: str) -> None:
     with ZipFile(source) as original:
         license_entry = original.getinfo(prefix + "LICENSE")
@@ -102,6 +117,14 @@ def stage(repo: Path, commit: str, version: str, output: Path) -> int:
         if verdict.returncode:
             print(f"Release source preflight failed. See {output} for verification evidence.", file=sys.stderr)
             return 1 if verdict.returncode == 1 else 2
+
+        try:
+            check_citation_version(source, prefix, version)
+        except ValueError as error:
+            message = f"stage-release: {error}"
+            (output / "preflight.stderr.txt").write_text(message + "\n", encoding="utf-8")
+            print(message, file=sys.stderr)
+            return 2
 
         build_skill_bundles(source, prefix)
         write_manifest(assets, commit)
