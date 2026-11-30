@@ -99,6 +99,18 @@ class SourceArchiveTests(unittest.TestCase):
         self.assertEqual(report["counts"]["missing"], 1)
         self.assertEqual(report["details"], [{"path": "notes/lesson.txt", "kind": "missing"}])
 
+    def test_archive_inline_settings_override_checkout_crlf_configuration(self):
+        self.git("config", "core.autocrlf", "true")
+        self.git("config", "core.eol", "crlf")
+        archive = ("archive", "--format=zip", f"--output={self.zip}", self.commit)
+        self.git(*archive)
+        drift = self.valid_report(self.run_verifier(), 1)
+        self.assertEqual(drift["counts"]["line_endings_only"], 3)
+
+        self.git("-c", "core.autocrlf=false", "-c", "core.eol=lf", *archive)
+        exact = self.valid_report(self.run_verifier(), 0)
+        self.assertEqual(exact["counts"]["matched"], len(FILES))
+
     def test_checkout_crlf_diagnostic_still_fails_exact_check(self):
         checkout = self.root / "converted"
         checkout.mkdir()
