@@ -26,6 +26,14 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+      - name: Verify a source ZIP against the checkout commit
+        shell: bash
+        run: |
+          commit=$(git rev-parse --verify HEAD)
+          archive="$RUNNER_TEMP/workflow-verification-skills-source.zip"
+          git archive --format=zip --prefix=workflow-verification-skills/ --output="$archive" "$commit"
+          python -B skills/check-source-archive/scripts/source_archive.py "$archive" \
+            --commit "$commit" --prefix workflow-verification-skills/
 
   released-handoff:
     name: Replay the standalone handoff skill
