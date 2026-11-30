@@ -1,0 +1,22 @@
+# Source ZIP verification
+
+Copy the entire `check-source-archive` folder to `.agents/skills/` in a Codex project or `.claude/skills/` in a Claude Code project. Invoke `$check-source-archive` in Codex or `/check-source-archive` in Claude Code. The script also runs directly and has no Python package dependencies.
+
+## Reproduce the check
+
+Run this from a small local Git repository with a commit and ordinary files. Substitute the script's actual path. Use a new output ZIP path.
+
+```sh
+git rev-parse --verify HEAD
+git archive --format=zip --prefix=source/ --output=source.zip HEAD
+python /path/to/check-source-archive/scripts/source_archive.py source.zip --commit <full-id-from-rev-parse> --prefix source/
+```
+
+For an archive assembled from a checkout on Windows, review any `line-endings-only` findings. Git can materialize CRLF in working-tree files while its blobs store LF. If an exact source release is required, rebuild from the intended commit's Git object bytes and verify the replacement before publication. `git archive` is convenient. Git attributes such as `export-ignore` and `export-subst` can deliberately omit or rewrite tracked content, which this check reports as a difference.
+
+## What is compared
+
+- Git's entire tracked file set for the specified commit and the byte contents of each corresponding ZIP member. Git SHA-1 and SHA-256 object formats are supported. Regular archive directories establish nesting and do not count as tracked files. A wrapper prefix must cover all file entries. Its explicit directory and ancestor entries are optional.
+- The check compares file paths and bytes. ZIP timestamps, compression levels, entry order, and regular file permissions are outside the comparison. It does not authenticate the commit, ZIP, or hosting service.
+- The ZIP must use stored or deflated entries and ordinary relative paths. Duplicate paths, path conflicts, encryption, known special ZIP entry modes, Git symlinks and submodules are unsupported. An archive with unsupported or unreadable content exits `2`.
+- The limits are 128 MiB for the ZIP, 512 MiB declared uncompressed content, 20,000 entries per input, and 1,024 UTF-8 bytes per path. Text diagnostics examine up to 32 changed paths in sorted order. Both versions must be available locally and at most 256 KiB. The report includes up to 20 differences by default and at most 100. Omitted diagnostics do not affect exact byte verification.

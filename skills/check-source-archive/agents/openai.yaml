@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check Source Archive"
+  short_description: "Match a source ZIP to a Git commit"
+  default_prompt: "Use $check-source-archive to verify a local source release ZIP against its full Git commit."
