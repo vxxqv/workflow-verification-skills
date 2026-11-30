@@ -1,0 +1,52 @@
+name: Stage verified release assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (for example 0.5.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Build and verify the staged source ZIP
+        id: stage
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          python -B scripts/stage_release.py --version "$RELEASE_VERSION" \
+            --commit "$RELEASE_COMMIT" --output "$RUNNER_TEMP/staged-release"
+      - name: Retain the source verification evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-preflight-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/staged-release/preflight.json
+            ${{ runner.temp }}/staged-release/preflight.stderr.txt
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload the verified release candidates
+        if: ${{ steps.stage.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: staged-release-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staged-release/assets/
+          if-no-files-found: error
+          retention-days: 14
