@@ -25,6 +25,7 @@ class ReleaseStagingTests(unittest.TestCase):
         self.git("config", "core.autocrlf", "false")
         self.files = {
             "LICENSE": b"The synthetic license\n",
+            "CITATION.cff": f'version: "{VERSION}"\n'.encode("ascii"),
             "README.md": b"Committed text\nWith two lines\n",
             "skills/example-one/SKILL.md": b"# Example One\n",
             "skills/example-one/scripts/example.py": b"print('example')\n",
@@ -102,6 +103,15 @@ class ReleaseStagingTests(unittest.TestCase):
         receipt = json.loads((output / "preflight.json").read_bytes())
         self.assertEqual(receipt["status"], "different")
         self.assertEqual(receipt["details"], [{"path": "README.md", "kind": "missing"}])
+
+    def test_staging_refuses_a_citation_version_mismatch(self):
+        output = self.root / "mismatched-citation"
+        result = self.stage(output, version="0.9.0")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("CITATION.cff must declare release version 0.9.0", result.stderr)
+        self.assertFalse((output / "assets").exists())
+        self.assertEqual(json.loads((output / "preflight.json").read_bytes())["status"], "exact")
+        self.assertEqual((output / "preflight.stderr.txt").read_text(encoding="utf-8"), result.stderr)
 
     def test_invalid_arguments_and_existing_output_preserve_the_destination(self):
         output = self.root / "stage"
