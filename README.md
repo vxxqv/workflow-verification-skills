@@ -85,12 +85,13 @@ without starting the command.
 ## Development
 
 Run `python -m unittest discover -s tests -v`. See [Contributing](CONTRIBUTING.md)
-for adding a reproducer and [Security](SECURITY.md) for private reporting.
+for adding a reproducer, the [changelog](CHANGELOG.md) for version changes, and
+[Security](SECURITY.md) for private reporting.
 
 ## Citation
 
-The [Zenodo archive for version 0.3.0](https://doi.org/10.5281/zenodo.24665233)
-preserves the four skills, their synthetic examples, and the matching tests.
-See [CITATION.cff](CITATION.cff) for the versioned software citation.
+Cite [Workflow Verification Skills 0.4.0](https://doi.org/10.5281/zenodo.24666230)
+using [CITATION.cff](CITATION.cff). Use the [0.3.0 archive](https://doi.org/10.5281/zenodo.24665233)
+when citing that earlier release.
 
 [MIT License](LICENSE).
