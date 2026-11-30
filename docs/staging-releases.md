@@ -2,11 +2,12 @@
 
 Use the [Stage verified release assets workflow](../.github/workflows/stage-release.yml)
 to package the commit at the selected ref. Choose the intended ref and enter the
-version as `MAJOR.MINOR.PATCH`, for example `0.5.0`. Confirm the run's commit is
-the one you intend to release.
+version declared in `CITATION.cff` at that commit. Confirm that the workflow lists
+the commit you intend to release.
 
 The workflow checks the actual staged source ZIP against that commit before it
-builds the standalone skill ZIPs. Download `staged-release-<attempt>` from a
+builds the standalone skill ZIPs. It also checks that the archived citation version
+matches the requested version. Download `staged-release-<attempt>` from a
 successful run. It contains the source ZIP, each licensed standalone skill ZIP,
 `SOURCE_COMMIT.txt`, and `SHA256SUMS.txt`. Confirm the checksums before copying
 the files to a release. Creating a tag, GitHub release, or Zenodo deposit is a
@@ -15,8 +16,8 @@ separate operation.
 If source verification fails, the run retains `release-preflight-<attempt>` with
 the comparison JSON or verification diagnostic. Examine the listed differences and
 rerun from an inspected commit. Git attributes that change or omit files during
-`git archive` can cause this failure. Errors that occur before verification are
-reported in the run log.
+`git archive` can cause a file comparison failure. A version mismatch leaves the
+comparison and citation diagnostic in the evidence artifact. The run log records errors that occur before verification.
 
 ## Stage locally
 
