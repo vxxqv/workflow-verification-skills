@@ -8,11 +8,11 @@ Run this from a small local Git repository with a commit and ordinary files. Sub
 
 ```sh
 git rev-parse --verify HEAD
-git archive --format=zip --prefix=source/ --output=source.zip HEAD
+git -c core.autocrlf=false -c core.eol=lf archive --format=zip --prefix=source/ --output=source.zip HEAD
 python /path/to/check-source-archive/scripts/source_archive.py source.zip --commit <full-id-from-rev-parse> --prefix source/
 ```
 
-For an archive assembled from a checkout on Windows, review any `line-endings-only` findings. Git can materialize CRLF in working-tree files while its blobs store LF. If an exact source release is required, rebuild from the intended commit's Git object bytes and verify the replacement before publication. `git archive` is convenient. Git attributes such as `export-ignore` and `export-subst` can deliberately omit or rewrite tracked content, which this check reports as a difference.
+Git's Windows defaults can convert LF to CRLF during checkout and during `git archive`. The command above sets LF behavior for this invocation. Review any `line-endings-only` findings and verify a replacement before publishing it. Git attributes such as `eol=crlf`, `export-ignore`, and `export-subst` can still change or omit archived content. For exact releases in those cases, build from the Git objects and verify the resulting ZIP before publication.
 
 ## Verify a released source ZIP
 

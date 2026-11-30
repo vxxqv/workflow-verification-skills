@@ -31,7 +31,8 @@ jobs:
         run: |
           commit=$(git rev-parse --verify HEAD)
           archive="$RUNNER_TEMP/workflow-verification-skills-source.zip"
-          git archive --format=zip --prefix=workflow-verification-skills/ --output="$archive" "$commit"
+          git -c core.autocrlf=false -c core.eol=lf archive --format=zip \
+            --prefix=workflow-verification-skills/ --output="$archive" "$commit"
           python -B skills/check-source-archive/scripts/source_archive.py "$archive" \
             --commit "$commit" --prefix workflow-verification-skills/
 
